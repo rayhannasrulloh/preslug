@@ -1,0 +1,22 @@
+{
+  "name": "Preslug",
+  "short_name": "Preslug",
+  "description": "PRESLUG - Campus Zombie Defense arcade run-and-gun web game.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#0e1320",
+  "icons": [
+    {
+      "src": "index.icon.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "index.apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
