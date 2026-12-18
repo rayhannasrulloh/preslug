@@ -106,15 +106,55 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 
 		<script>
 (function () {
-	const TIPS = [
-		'JUMP OR DASH TO DODGE FLYING BOOKS.',
-		'GUARDS BLOCK PISTOL SHOTS. USE THE KNIFE OR A BIG SHOT.',
-		'GUARDS TURN SLOWLY. GET BEHIND THEM AND SHOOT.',
-		'SHIFT TO DASH, K TO SLASH, E FOR A BIG SHOT.',
-		'BLITZ DASH [Q] UNLOCKS AT STAGE 3.',
-		'GAMEPAD? STICK TO MOVE, A TO JUMP, X TO SHOOT.',
-	];
+	// Same choice as the game: the saved language, else the browser language (see lang.gd).
+	const TEXT = {
+		en: {
+			tips: [
+				'JUMP OR DASH TO DODGE FLYING BOOKS.',
+				'GUARDS BLOCK PISTOL SHOTS. USE THE KNIFE OR A BIG SHOT.',
+				'GUARDS TURN SLOWLY. GET BEHIND THEM AND SHOOT.',
+				'SHIFT TO DASH, K TO SLASH, E FOR A BIG SHOT.',
+				'BLITZ DASH [Q] UNLOCKS AT STAGE 3.',
+				'GAMEPAD? STICK TO MOVE, A TO JUMP, X TO SHOOT.',
+			],
+			tip: 'TIP: ', loading: 'LOADING', starting: 'STARTING...', slow: 'SLOW CONNECTION...',
+			failed: 'COULD NOT LOAD THE GAME', retry: 'RETRY', bar: 'Loading game',
+			check: 'CHECK YOUR INTERNET CONNECTION, THEN TRY AGAIN.', unknown: 'unknown error',
+			missing: (list) => 'THIS BROWSER IS MISSING: ' + list + '. TRY THE LATEST CHROME, EDGE, FIREFOX OR SAFARI.',
+		},
+		id: {
+			tips: [
+				'LOMPAT ATAU DASH UNTUK MENGHINDARI BUKU TERBANG.',
+				'SATPAM MENAHAN PELURU PISTOL. PAKAI PISAU ATAU BIG SHOT.',
+				'SATPAM LAMBAT BERBALIK. SERANG DARI BELAKANG.',
+				'SHIFT UNTUK DASH, K UNTUK TEBAS, E UNTUK BIG SHOT.',
+				'BLITZ DASH [Q] TERBUKA DI STAGE 3.',
+				'PAKAI GAMEPAD? STICK UNTUK GERAK, A LOMPAT, X TEMBAK.',
+			],
+			tip: 'TIPS: ', loading: 'MEMUAT', starting: 'MEMULAI...', slow: 'KONEKSI LAMBAT...',
+			failed: 'GAME GAGAL DIMUAT', retry: 'COBA LAGI', bar: 'Memuat game',
+			check: 'PERIKSA KONEKSI INTERNET, LALU COBA LAGI.', unknown: 'galat tidak dikenal',
+			missing: (list) => 'BROWSER INI TIDAK PUNYA: ' + list + '. COBA CHROME, EDGE, FIREFOX ATAU SAFARI TERBARU.',
+		},
+	};
+	function pickLanguage() {
+		try {
+			const saved = JSON.parse(window.localStorage.getItem('preslug_settings_v1') || '{}').language;
+			if (saved === 'en' || saved === 'id') {
+				return saved;
+			}
+		} catch (e) {}
+		return /^(id|in)\b/i.test(navigator.language || '') ? 'id' : 'en';
+	}
+	const LANG = pickLanguage();
+	const T = TEXT[LANG];
+	const TIPS = T.tips;
 	const $ = (id) => document.getElementById(id);
+	document.documentElement.lang = LANG;
+	$('status').textContent = T.loading;
+	$('bar').setAttribute('aria-label', T.bar);
+	$('retry').textContent = T.retry;
+	document.querySelector('#loader h1').textContent = T.failed;
 	const loader = $('loader');
 	let tip = Math.floor(Math.random() * TIPS.length);
 	let lastMove = Date.now();
@@ -131,7 +171,7 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 	}
 
 	function showTip() {
-		$('tip').textContent = 'TIP: ' + TIPS[tip++ % TIPS.length];
+		$('tip').textContent = T.tip + TIPS[tip++ % TIPS.length];
 	}
 
 	function progress(current, total) {
@@ -141,7 +181,7 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 		const p = Math.min(1, current / total);
 		if (p * 100 > percent) {
 			lastMove = Date.now();
-			$('status').textContent = 'LOADING';
+			$('status').textContent = T.loading;
 		}
 		percent = Math.max(percent, p * 100);
 		loader.style.setProperty('--p', percent / 100);
@@ -151,7 +191,7 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 		if (p >= 1) {
 			state = 'starting';
 			loader.classList.add('starting');
-			$('status').textContent = 'STARTING...';
+			$('status').textContent = T.starting;
 		}
 	}
 
@@ -185,7 +225,7 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 		console.error(err);
 		clearInterval(timer);
 		state = 'failed';
-		$('reason').textContent = text || 'CHECK YOUR INTERNET CONNECTION, THEN TRY AGAIN. (' + (err && err.message || err || 'unknown error') + ')';
+		$('reason').textContent = text || T.check + ' (' + (err && err.message || err || T.unknown) + ')';
 		loader.classList.add('failed');
 		$('retry').focus();
 	}
@@ -193,7 +233,7 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 	const timer = setInterval(() => {
 		showTip();
 		if (state === 'loading' && Date.now() - lastMove > 12000) {
-			$('status').textContent = 'SLOW CONNECTION...';
+			$('status').textContent = T.slow;
 		}
 	}, 5000);
 	$('retry').addEventListener('click', () => window.location.reload());
@@ -201,7 +241,7 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 	window.addEventListener('unhandledrejection', onRejection);
 	fit();
 	showTip();
-	window.__loader = { progress, finish, fail };
+	window.__loader = { progress, finish, fail, missingText: T.missing };
 }());
 		</script>
 		<script src="index.js"></script>
@@ -214,10 +254,10 @@ body { color: #fff; background: #000; overflow: hidden; touch-action: none; }
 	}
 	const missing = Engine.getMissingFeatures({ threads: false });
 	if (missing.length !== 0) {
-		loader.fail(missing.join(', '), 'THIS BROWSER IS MISSING: ' + missing.join(', ') + '. TRY THE LATEST CHROME, EDGE, FIREFOX OR SAFARI.');
+		loader.fail(missing.join(', '), loader.missingText(missing.join(', ')));
 		return;
 	}
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2617476,"index.wasm":37695054},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({ onProgress: loader.progress }).then(loader.finish, loader.fail);
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2676120,"index.wasm":37695054},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({ onProgress: loader.progress }).then(loader.finish, loader.fail);
 }());
 		</script>
 	</body>
