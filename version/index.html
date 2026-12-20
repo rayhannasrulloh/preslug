@@ -27,6 +27,14 @@ nav button:hover { border-color: #d5def0; }
 .top img { width: 90px; height: 90px; image-rendering: pixelated; }
 h1 { margin: 0 0 10px; font: 24px/1.3 PressStart, monospace; color: #ffd94d; }
 .top p { margin: 0; }
+.android { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; margin: 28px 0; padding: 20px; background: #18213a; }
+.android p { margin: 0; }
+.android details { margin-top: 8px; }
+.android summary { cursor: pointer; padding: 10px 0; color: #ffd94d; }
+.android ol { margin: 0; padding-left: 20px; }
+.android details p { margin-top: 8px; }
+.get { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; font: 12px/1 PressStart, monospace; color: #0e1320; background: #ffd94d; text-decoration: none; }
+.get:hover { background: #fff0a8; }
 article { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 26px 0; border-top: 2px solid #26314b; }
 article:target { border-top-color: #ffd94d; }
 header a { display: block; font: 16px/1.5 PressStart, monospace; text-decoration: none; }
@@ -40,6 +48,7 @@ li::marker { color: #52607f; }
 @media (max-width: 560px) {
 	article { grid-template-columns: 1fr; gap: 8px; }
 	header { display: flex; align-items: baseline; justify-content: space-between; }
+	.android { flex-direction: column; align-items: stretch; }
 	h1 { font-size: 19px; }
 	.top img { width: 72px; height: 72px; }
 }
@@ -70,9 +79,25 @@ li::marker { color: #52607f; }
 		<img src="/index.apple-touch-icon.png" width="90" height="90" alt="">
 		<div>
 			<h1><span lang="id">VERSI PRESLUG</span><span lang="en">PRESLUG VERSIONS</span></h1>
-			<p><span lang="id">Sekarang v1.16. Semua yang berubah sejak versi pertama:</span><span lang="en">Now at v1.16. Everything that changed since the first version:</span></p>
+			<p><span lang="id">Sekarang v1.16. Semua yang berubah sejak versi pertama ada di bawah.</span><span lang="en">Now at v1.16. Everything that changed since the first version is below.</span></p>
 		</div>
 	</div>
+	<section class="android" id="android">
+		<div>
+			<h2><span lang="id">Preslug untuk Android</span><span lang="en">Preslug for Android</span></h2>
+			<p><span lang="id">Versi tes 1.16, 33 MB. Butuh Android 7 ke atas, HP 64-bit.</span><span lang="en">Test build 1.16, 33 MB. Needs Android 7 or later, 64-bit phone.</span></p>
+			<details>
+				<summary><span lang="id">Cara memasang</span><span lang="en">How to install</span></summary>
+				<ol>
+					<li><span lang="id">Buka file APK yang sudah diunduh.</span><span lang="en">Open the downloaded APK file.</span></li>
+					<li><span lang="id">Kalau Android bertanya, izinkan pemasangan dari browser itu.</span><span lang="en">If Android asks, allow installs from that browser.</span></li>
+					<li><span lang="id">Tekan Pasang.</span><span lang="en">Tap Install.</span></li>
+				</ol>
+				<p><span lang="id">Nanti, sebelum memasang versi Play Store, hapus dulu versi tes ini. Progres di aplikasi ikut terhapus.</span><span lang="en">Before installing the later Play Store version, uninstall this test build. Its progress is removed too.</span></p>
+			</details>
+		</div>
+		<a class="get" href="https://github.com/rayhannasrulloh/preslug/releases/download/android-v1.16/preslug-1.16-arm64.apk"><span lang="id">UNDUH APK</span><span lang="en">GET APK</span></a>
+	</section>
 	<main>
 		<article id="v1.16">
 			<header><a href="#v1.16">v1.16</a><time datetime="2026-12-20"><span lang="id">20 Desember 2026</span><span lang="en">20 December 2026</span></time></header>
